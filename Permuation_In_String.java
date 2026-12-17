@@ -1,65 +1,76 @@
 class Solution {
-
     public boolean checkInclusion(String s1, String s2) {
-
-        if (s1.length() > s2.length()) {
+        
+        // check s1 is bigger than s2
+        if(s1.length() > s2.length()){
             return false;
         }
 
-        int[] freq = new int[26];
-        int distinctCharsNeeded = 0;
+        int [] freq = new int[26];
+        int distinctChars = 0;
 
-        // STEP 1: Understand our requirements.
-        for (int i = 0; i < s1.length(); i++) {
-
-            int index = s1.charAt(i) - 'a';
-
+        // map freq arr to s1 chars
+        for(char ch : s1.toCharArray()){
+            int index = ch - 'a';
             freq[index]++;
 
-            // First occurrence of this distinct character.
-            if (freq[index] == 1) {
-                distinctCharsNeeded++;
+            if(freq[index] == 1){
+                distinctChars++;
             }
         }
 
         int left = 0;
 
-        // STEP 2: Expand the window.
-        for (int right = 0; right < s2.length(); right++) {
+        for(int right = 0; right < s2.length(); right++){
+            int index = s2.charAt(right) - 'a';
 
-            // Add incoming character.
-            int incoming = s2.charAt(right) - 'a';
+            // incoming in window so I remove from shopping list
+            freq[index]--;
 
-            freq[incoming]--; // remove from shopping list
-
-            // Requirement for this character is fulfilled.
-            if (freq[incoming] == 0) {
+            if(freq[index] == 0){
+                // means requirement of that distinct char fullfilled
                 distinctChars--;
             }
 
-            // STEP 3: Shrink the window if it is too large.
-            if (right - left + 1 > s1.length()) {
+            
+            // if window length greater than s1 len
+            //remove from window
 
-                int outgoing = s2.charAt(left) - 'a';
+            if(right - left + 1 > s1.length()){
+                // remove from window, add back to shopping list
+                index = s2.charAt(left) - 'a';
+                freq[index]++;
+                left++;
 
-                freq[outgoing]++;
-
-                // We now have a shortage of this character.
-                // added back to shopping list
-                if (freq[outgoing] == 1) {
+                if(freq[index] == 1){
+                    // number of distinct chars to be cleared increases
                     distinctChars++;
                 }
-
-                left++;
             }
 
-            // STEP 4: Check whether we found a permutation.
-            if (right - left + 1 == s1.length() && distinctChars == 0) {
 
+            // check if all elements are zero in freq 
+            // and window len is s1 len
+            // if(checkIfAllZero(freq) && (right - left + 1 == s1.length())){
+            //     return true;
+            // }
+
+            if(distinctChars == 0 && (right - left + 1 == s1.length())){
                 return true;
             }
+
         }
 
         return false;
+
+    }
+
+    boolean checkIfAllZero(int [] arr){
+        for(int num : arr){
+            if(num != 0){
+                return false;
+            }
+        }
+        return true;
     }
 }
